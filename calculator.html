@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;color:#172033;font-family:Arial,sans-serif}
+header{background:#111827;color:white;padding:20px;text-align:center}
+main{max-width:650px;margin:auto;padding:14px}
+nav{display:flex;gap:7px;overflow-x:auto;margin-bottom:12px}
+button,select,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:12px;background:#e2e8f0}
+nav button.active,.equal{background:#087f66;color:white}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;padding:17px;border-radius:15px;margin-bottom:14px;box-shadow:0 3px 15px #0000000c}
+.display{background:#111827;color:white;padding:20px;border-radius:12px;margin-bottom:12px}
+#expression{width:100%;border:0;background:transparent;color:white;font-size:25px;text-align:right;outline:none}
+#answer{text-align:right;font-size:29px;color:#65e6b1;margin-top:15px;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys button{height:52px;font-size:18px}
+.keys .op{background:#dbeafe;color:#155eab}
+.keys .danger{background:#fee2e2;color:#b91c1c}
+.keys .equal{grid-column:span 4}
+.field{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:5px 0 12px}
+label{font-size:13px;font-weight:bold}
+.result{background:#e5f7ee;color:#087f66;padding:13px;border-radius:9px;margin-top:12px}
+.row{display:flex;justify-content:space-between;padding:9px;border-bottom:1px solid #eee}
+.history{padding:12px;border-bottom:1px solid #eee}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ Calculator Pro</h1>
+<p>Scientific • Finance • Health • Converter</p>
+</header>
+<main>
+<nav id="nav">
+<button class="active" data-tab="calc">Calculator</button>
+<button data-tab="finance">Finance</button>
+<button data-tab="convert">Converter</button>
+<button data-tab="health">Health</button>
+<button data-tab="history">History</button>
+</nav>
+
+<section class="panel active" id="calc">
+<div class="card">
+<div class="display">
+<small>SCIENTIFIC CALCULATOR</small>
+<input id="expression" value="0">
+<div id="answer">0</div>
+</div>
+<div class="keys">
+<button class="danger" onclick="clearCalc()">AC</button>
+<button onclick="del()">DEL</button>
+<button onclick="put('(')">(</button>
+<button class="op" onclick="put('/')">÷</button>
+<button onclick="put('7')">7</button><button onclick="put('8')">8</button><button onclick="put('9')">9</button><button class="op" onclick="put('*')">×</button>
+<button onclick="put('4')">4</button><button onclick="put('5')">5</button><button onclick="put('6')">6</button><button class="op" onclick="put('-')">−</button>
+<button onclick="put('1')">1</button><button onclick="put('2')">2</button><button onclick="put('3')">3</button><button class="op" onclick="put('+')">+</button>
+<button onclick="put('0')">0</button><button onclick="put('.')">.</button><button onclick="put(')')">)</button><button class="op" onclick="put('^')">xʸ</button>
+<button onclick="put('sin(')">sin</button><button onclick="put('cos(')">cos</button><button onclick="put('tan(')">tan</button><button onclick="put('sqrt(')">√</button>
+<button onclick="put('log(')">log</button><button onclick="put('ln(')">ln</button><button onclick="put('pi')">π</button><button onclick="put('abs(')">abs</button>
+<button onclick="put('!')">n!</button><button onclick="put('%')">%</button><button onclick="put('Ans')">Ans</button>
+<button class="equal" onclick="calculate()">= CALCULATE</button>
+</div>
+</div>
+</section>
+
+<section class="panel" id="finance">
+<div class="card">
+<h2>GST Calculator</h2>
+<label>Amount ₹</label><input class="field" id="gstAmount" type="number" value="1000">
+<label>GST Rate %</label><input class="field" id="gstRate" type="number" value="18">
+<button onclick="gstCalc()">Calculate GST</button>
+<div class="result" id="gstResult"></div>
+</div>
+<div class="card">
+<h2>EMI Calculator</h2>
+<label>Loan Amount ₹</label><input class="field" id="loan" type="number" value="100000">
+<label>Interest Rate % yearly</label><input class="field" id="rate" type="number" value="9">
+<label>Months</label><input class="field" id="months" type="number" value="12">
+<button onclick="emiCalc()">Calculate EMI</button>
+<div class="result" id="emiResult"></div>
+</div>
+<div class="card">
+<h2>SIP Calculator</h2>
+<label>Monthly investment ₹</label><input class="field" id="sip" type="number" value="5000">
+<label>Annual return %</label><input class="field" id="sipRate" type="number" value="12">
+<label>Years</label><input class="field" id="sipYears" type="number" value="10">
+<button onclick="sipCalc()">Calculate SIP</button>
+<div class="result" id="sipResult"></div>
+</div>
+</section>
+
+<section class="panel" id="convert">
+<div class="card">
+<h2>Length Converter</h2>
+<label>Value</label><input class="field" id="unitValue" type="number" value="100">
+<label>From</label>
+<select class="field" id="from">
+<option value="cm">Centimeter</option><option value="m">Meter</option><option value="km">Kilometer</option><option value="inch">Inch</option><option value="ft">Feet</option>
+</select>
+<label>To</label>
+<select class="field" id="to">
+<option value="m">Meter</option><option value="cm">Centimeter</option><option value="km">Kilometer</option><option value="inch">Inch</option><option value="ft">Feet</option>
+</select>
+<button onclick="convert()">Convert</button>
+<div class="result" id="unitResult"></div>
+</div>
+</section>
+
+<section class="panel" id="health">
+<div class="card">
+<h2>BMI Calculator</h2>
+<label>Weight kg</label><input class="field" id="weight" type="number" value="70">
+<label>Height cm</label><input class="field" id="height" type="number" value="170">
+<button onclick="bmi()">Calculate BMI</button>
+<div class="result" id="bmiResult"></div>
+</div>
+</section>
+
+<section class="panel" id="history">
+<div class="card">
+<h2>Calculation History</h2>
+<button onclick="clearHistory()">Clear History</button>
+<div id="historyList"></div>
+</div>
+</section>
+</main>
+
+<script>
+let ans=0,angle="DEG";
+let history=JSON.parse(localStorage.getItem("history")||"[]");
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n.toPrecision(12)).toLocaleString("en-IN",{maximumFractionDigits:8});
+
+class Parser{
+constructor(s){this.s=s;this.i=0}
+skip(){while(/\s/.test(this.s[this.i]||""))this.i++}
+eat(c){this.skip();if(this.s[this.i]===c){this.i++;return true}return false}
+parse(){let x=this.add();this.skip();if(this.i!==this.s.length)throw Error("Invalid expression");if(!Number.isFinite(x))throw Error("Invalid result");return x}
+add(){let x=this.mul();while(true){if(this.eat("+"))x+=this.mul();else if(this.eat("-"))x-=this.mul();else return x}}
+mul(){let x=this.pow();while(true){if(this.eat("*"))x*=this.pow();else if(this.eat("/"))x/=this.pow();else return x}}
+pow(){let x=this.unary();if(this.eat("^"))x=Math.pow(x,this.pow());return x}
+unary(){if(this.eat("-"))return -this.unary();if(this.eat("+"))return this.unary();let x=this.primary();while(this.eat("!")){if(x<0||x>170||!Number.isInteger(x))throw Error("Invalid factorial");let r=1;for(let i=2;i<=x;i++)r*=i;x=r}return x}
+primary(){
+this.skip();
+if(this.eat("(")){let x=this.add();if(!this.eat(")"))throw Error("Missing )");return x}
+let n=this.s.slice(this.i).match(/^(?:\d+\.?\d*|\.\d+)/);
+if(n){this.i+=n[0].length;return Number(n[0])}
+let m=this.s.slice(this.i).match(/^[a-zA-Z]+/);
+if(!m)throw Error("Invalid number");
+this.i+=m[0].length;
+let name=m[0].toLowerCase();
+if(name==="pi")return Math.PI;
+if(name==="e")return Math.E;
+if(name==="ans")return ans;
+const funcs=["sqrt","sin","cos","tan","log","ln","abs","asin","acos","atan"];
+if(!funcs.includes(name))throw Error("Unknown function");
+if(!this.eat("("))throw Error("Use parentheses");
+let x=this.add();if(!this.eat(")"))throw Error("Missing )");
+let a=angle==="DEG"?Math.PI/180:1;
+let f={
+sqrt:Math.sqrt,log:Math.log10,ln:Math.log,abs:Math.abs,
+sin:x=>Math.sin(x*a),cos:x=>Math.cos(x*a),tan:x=>Math.tan(x*a),
+asin:x=>Math.asin(x)/a,acos:x=>Math.acos(x)/a,atan:x=>Math.atan(x)/a
+};
+return f[name](x);
+}}
+function put(s){
+let e=$("expression");
+e.value=e.value==="0"&&/[0-9]/.test(s)?s:e.value+s;
+}
+function del(){$("expression").value=$("expression").value.slice(0,-1)||"0"}
+function clearCalc(){$("expression").value="0";$("answer").textContent="0"}
+function calculate(){
+try{
+let q=$("expression").value;
+let value=new Parser(q).parse();
+ans=value;
+$("answer").textContent=fmt(value);
+history.unshift({q,a:fmt(value)});
+history=history.slice(0,100);
+localStorage.setItem("history",JSON.stringify(history));
+renderHistory();
+}catch(e){$("answer").textContent="Error: "+e.message}
+}
+$("expression").addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
+$("nav").addEventListener("click",e=>{
+let b=e.target.closest("[data-tab]");if(!b)return;
+document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));
+});
+function out(id,s){$(id).textContent=s}
+function gstCalc(){
+let p=+$("gstAmount").value,r=+$("gstRate").value;
+if(!Number.isFinite(p)||!Number.isFinite(r)||p<0||r<0)return out("gstResult","Invalid values");
+let tax=p*r/100;
+out("gstResult",`GST: ₹${fmt(tax)} | Total: ₹${fmt(p+tax)}`);
+}
+function emiCalc(){
+let p=+$("loan").value,r=+$("rate").value/1200,n=+$("months").value;
+if(p<=0||r<0||n<=0||!Number.isInteger(n))return out("emiResult","Enter valid values");
+let emi=r===0?p/n:p*r/(1-Math.pow(1+r,-n));
+out("emiResult",`Monthly EMI: ₹${fmt(emi)} | Total: ₹${fmt(emi*n)} | Interest: ₹${fmt(emi*n-p)}`);
+}
+function sipCalc(){
+let p=+$("sip").value,r=+$("sipRate").value/1200,n=+$("sipYears").value*12;
+if(p<0||r<0||n<=0)return out("sipResult","Enter valid values");
+let invested=p*n;
+let future=r===0?invested:p*((Math.pow(1+r,n)-1)/r)*(1+r);
+out("sipResult",`Estimated value: ₹${fmt(future)} | Invested: ₹${fmt(invested)} | Gains: ₹${fmt(future-invested)}`);
+}
+function convert(){
+let factors={cm:.01,m:1,km:1000,inch:.0254,ft:.3048};
+let v=+$("unitValue").value,f=$("from").value,t=$("to").value;
+out("unitResult",`${fmt(v)} ${f} = ${fmt(v*factors[f]/factors[t])} ${t}`);
+}
+function bmi(){
+let w=+$("weight").value,h=+$("height").value/100;
+if(w<=0||h<=0)return out("bmiResult","Enter valid values");
+let b=w/(h*h);
+out("bmiResult",`BMI: ${fmt(b)} — ${b<18.5?"Underweight":b<25?"Normal range":b<30?"Overweight":"Obesity range"}`);
+}
+function renderHistory(){
+$("historyList").innerHTML=history.length?history.map(h=>`<div class="history"><small>${escapeHTML(h.q)}</small><br><b>${escapeHTML(h.a)}</b></div>`).join(""):"No history";
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function clearHistory(){history=[];localStorage.removeItem("history");renderHistory()}
+renderHistory();
+</script>
+</body>
+</html>
